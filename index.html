@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ Thống Trọng Sinh Đại Phú Hào</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+
+        :root {
+            --safe-area-inset-bottom: env(safe-area-inset-bottom);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            padding-bottom: calc(100px + var(--safe-area-inset-bottom));
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+        }
+
+        .card-glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pulse-gold {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        .system-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            width: 92%;
+            display: none;
+            pointer-events: none;
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .item-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .inventory-card-img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .profile-avatar-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(45deg, #fbbf24, #d97706);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #1e293b;
+        }
+        
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.active {
+            color: #fbbf24;
+            transform: translateY(-5px);
+        }
+
+        .mission-badge {
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hệ thống thông báo -->
+    <div id="notification" class="system-notification card-glass p-4 rounded-xl border-l-4 border-yellow-500 shadow-2xl transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-robot text-yellow-500 text-xl"></i>
+            <div>
+                <h4 class="font-bold text-yellow-500 text-sm italic uppercase">HỆ THỐNG PHÚ HÀO</h4>
+                <p id="notif-text" class="text-xs text-slate-200"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Cố Định -->
+    <header class="p-6 pb-4 sticky top-0 z-40 bg-[#0f172a]/90 backdrop-blur-md border-b border-white/5">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <p class="text-slate-400 text-[10px] uppercase tracking-widest">Ký Chủ: Lâm Phàm</p>
+                <h1 id="tab-title" class="text-xl font-extrabold neon-text italic uppercase">Trọng Sinh Đại Phú Hào</h1>
+            </div>
+            <div class="text-right">
+                <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-yellow-500/30 shadow-inner">
+                    <i class="fas fa-wallet text-yellow-500 text-xs"></i>
+                    <span id="balance" class="font-bold text-yellow-400 text-sm">0 đ</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TRANG 1: HỆ THỐNG (NHIỆM VỤ) -->
+    <main id="tab-home" class="tab-content active p-4 space-y-6">
+        <section>
+            <h2 class="text-xs font-bold mb-3 italic uppercase text-blue-400 tracking-widest">Danh Sách Nhiệm Vụ</h2>
+            <div class="space-y-4" id="mission-list">
+                <!-- Nhiệm vụ 1 -->
+                <div class="card-glass p-4 rounded-2xl border-l-4 border-blue-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start z-10 relative">
+                        <div class="pr-4">
+                            <span class="mission-badge bg-blue-500/20 text-blue-400">Chính tuyến</span>
+                            <h4 class="font-bold text-sm italic text-white mt-1">Giải Cứu Đường Nhược Băng</h4>
+                            <p class="text-[10px] text-slate-400 mt-1">Phần thưởng: Kích hoạt x1000 Hoàn Tiền & 5.000.000 đ</p>
+                        </div>
+                        <div id="mission-action-1">
+                            <button onclick="startMission(1, 10, 5000000, true)" class="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-3 py-2 rounded-lg border border-blue-500/20 uppercase">Làm ngay</button>
+                        </div>
+                    </div>
+                    <div id="progress-bar-1" class="absolute bottom-0 left-0 h-1 bg-blue-500 transition-all ease-linear w-0"></div>
+                </div>
+
+                <!-- Nhiệm vụ 2 -->
+                <div class="card-glass p-4 rounded-2xl border-l-4 border-purple-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start z-10 relative">
+                        <div class="pr-4">
+                            <span class="mission-badge bg-purple-500/20 text-purple-400">Vả mặt</span>
+                            <h4 class="font-bold text-sm italic text-white mt-1">Dạy dỗ tên thiếu gia hống hách</h4>
+                            <p class="text-[10px] text-slate-400 mt-1">Phần thưởng: +10.000.000 đ</p>
+                        </div>
+                        <div id="mission-action-2">
+                            <button onclick="startMission(2, 5, 10000000, false)" class="bg-purple-500/10 text-purple-400 text-[10px] font-bold px-3 py-2 rounded-lg border border-purple-500/20 uppercase">Làm ngay</button>
+                        </div>
+                    </div>
+                    <div id="progress-bar-2" class="absolute bottom-0 left-0 h-1 bg-purple-500 transition-all ease-linear w-0"></div>
+                </div>
+
+                <!-- Nhiệm vụ 3 -->
+                <div class="card-glass p-4 rounded-2xl border-l-4 border-green-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start z-10 relative">
+                        <div class="pr-4">
+                            <span class="mission-badge bg-green-500/20 text-green-400">Đầu tư</span>
+                            <h4 class="font-bold text-sm italic text-white mt-1">Thu mua chuỗi siêu thị đang phá sản</h4>
+                            <p class="text-[10px] text-slate-400 mt-1">Phần thưởng: +50.000.000 đ</p>
+                        </div>
+                        <div id="mission-action-3">
+                            <button onclick="startMission(3, 15, 50000000, false)" class="bg-green-500/10 text-green-400 text-[10px] font-bold px-3 py-2 rounded-lg border border-green-500/20 uppercase">Làm ngay</button>
+                        </div>
+                    </div>
+                    <div id="progress-bar-3" class="absolute bottom-0 left-0 h-1 bg-green-500 transition-all ease-linear w-0"></div>
+                </div>
+
+                <!-- Nhiệm vụ 4 -->
+                <div class="card-glass p-4 rounded-2xl border-l-4 border-red-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start z-10 relative">
+                        <div class="pr-4">
+                            <span class="mission-badge bg-red-500/20 text-red-400">Mạo hiểm</span>
+                            <h4 class="font-bold text-sm italic text-white mt-1">Phá tan âm mưu của Gia tộc đối địch</h4>
+                            <p class="text-[10px] text-slate-400 mt-1">Phần thưởng: +200.000.000 đ</p>
+                        </div>
+                        <div id="mission-action-4">
+                            <button onclick="startMission(4, 30, 200000000, false)" class="bg-red-500/10 text-red-400 text-[10px] font-bold px-3 py-2 rounded-lg border border-red-500/20 uppercase">Làm ngay</button>
+                        </div>
+                    </div>
+                    <div id="progress-bar-4" class="absolute bottom-0 left-0 h-1 bg-red-500 transition-all ease-linear w-0"></div>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+             <h2 class="text-xs font-bold mb-3 italic uppercase text-yellow-500 tracking-widest">Ký Chủ Đặc Quyền</h2>
+             <div class="card-glass rounded-3xl overflow-hidden shadow-xl border border-yellow-500/30">
+                <div class="h-40 bg-slate-800 relative">
+                    <img src="https://images.unsplash.com/photo-1520031441872-265e4ff70366?q=80&w=800" class="item-img" alt="Mercedes G-Wagon">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent"></div>
+                    <div class="absolute bottom-3 left-4">
+                        <h3 class="text-sm font-bold text-white">Mercedes G-Wagon Brabus</h3>
+                        <p class="text-[9px] text-slate-400">Ưu đãi dành riêng cho Ký chủ</p>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center justify-between">
+                    <p class="text-xl font-black text-yellow-500">5.000 đ</p>
+                    <button onclick="buyItem('Mercedes G-Wagon', 5000, 'https://images.unsplash.com/photo-1520031441872-265e4ff70366?q=80&w=800')" class="gold-gradient px-6 py-2 rounded-xl font-bold text-slate-900 text-xs shadow-lg">MUA NGAY</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TRANG 2: CỬA HÀNG -->
+    <main id="tab-store" class="tab-content p-4 space-y-4">
+        <div id="store-list" class="grid grid-cols-1 gap-4">
+            <!-- Rendered by JavaScript -->
+        </div>
+    </main>
+
+    <!-- TRANG 3: KHO ĐỒ -->
+    <main id="tab-inventory" class="tab-content p-4 space-y-4">
+        <div id="inventory-list" class="grid grid-cols-2 gap-3">
+            <div class="col-span-2 text-center py-10 opacity-50">
+                <i class="fas fa-box-open text-4xl mb-2"></i>
+                <p class="text-xs italic uppercase">Kho đồ trống</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- TRANG 4: HỒ SƠ -->
+    <main id="tab-profile" class="tab-content p-4 space-y-6">
+        <div class="card-glass p-8 rounded-3xl text-center relative overflow-hidden shadow-2xl">
+            <div class="profile-avatar-container mb-4">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300" class="profile-avatar" alt="Lâm Phàm">
+            </div>
+            <h3 class="text-xl font-bold italic text-white uppercase tracking-wider">Lâm Phàm</h3>
+            <p class="text-[10px] text-yellow-500 font-bold uppercase tracking-[0.2em] mt-1">Ký Chủ: Thần Hào Cấp SSS</p>
+            <div class="mt-4 inline-block bg-yellow-500/10 border border-yellow-500/20 px-4 py-1 rounded-full">
+                 <p class="text-[9px] text-yellow-500 font-bold uppercase">Mệnh cách: Nghịch Thiên Cải Mệnh</p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div class="card-glass p-4 rounded-2xl text-center">
+                <p id="stat-items" class="text-lg font-bold text-white">0</p>
+                <p class="text-[8px] text-slate-500 uppercase font-bold">Số lượng Tài Sản</p>
+            </div>
+            <div class="card-glass p-4 rounded-2xl text-center">
+                <p id="stat-total-spent" class="text-lg font-bold text-white">0 đ</p>
+                <p class="text-[8px] text-slate-500 uppercase font-bold">Tổng Chi Tiêu</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 h-20 card-glass border-t border-white/10 flex items-center justify-around px-2 z-50">
+        <button onclick="switchTab('home')" id="btn-home" class="nav-btn active flex flex-col items-center gap-1">
+            <i class="fas fa-tasks text-xl"></i>
+            <span class="text-[8px] font-bold uppercase tracking-tighter">Nhiệm Vụ</span>
+        </button>
+        <button onclick="switchTab('store')" id="btn-store" class="nav-btn flex flex-col items-center gap-1 text-slate-500">
+            <i class="fas fa-shopping-bag text-xl"></i>
+            <span class="text-[8px] font-bold uppercase tracking-tighter">Shop</span>
+        </button>
+        <button onclick="switchTab('inventory')" id="btn-inventory" class="nav-btn flex flex-col items-center gap-1 text-slate-500">
+            <i class="fas fa-gem text-xl"></i>
+            <span class="text-[8px] font-bold uppercase tracking-tighter">Kho Đồ</span>
+        </button>
+        <button onclick="switchTab('profile')" id="btn-profile" class="nav-btn flex flex-col items-center gap-1 text-slate-500">
+            <i class="fas fa-user-circle text-xl"></i>
+            <span class="text-[8px] font-bold uppercase tracking-tighter">Hồ Sơ</span>
+        </button>
+    </nav>
+
+    <script>
+        let state = {
+            balance: 0,
+            totalSpent: 0,
+            inventory: [],
+            activeMissions: {},
+            cashbackRate: 1
+        };
+
+        const storeItems = [
+            { name: 'Biệt thự Lâu Vương', price: 100000, img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=800', desc: 'Đỉnh cao bất động sản Hải Thiên.' },
+            { name: 'Richard Mille Carbon', price: 1000, img: 'https://images.unsplash.com/photo-1622434641406-a158123450f9?q=80&w=800', desc: 'Đồng hồ của những tỷ phú.' },
+            { name: '51% Cổ phần Tập đoàn', price: 500000, img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800', desc: 'Nắm giữ vận mệnh công nghệ toàn cầu.' },
+            { name: 'Tòa nhà Landmark', price: 1000000, img: 'https://images.unsplash.com/photo-1449156006077-97404b4639e4?q=80&w=800', desc: 'Trụ sở chính cao nhất thành phố.' },
+            { name: 'Đảo Tư Nhân Lâm Đảo', price: 2000000, img: 'https://images.unsplash.com/photo-1505881502353-a1986add3762?q=80&w=800', desc: 'Hệ thống phòng thủ và phục vụ 24/7.' },
+            { name: 'Gói Thần Y - Võ Học', price: 50000, img: 'https://images.unsplash.com/photo-1552072092-7f9b8d63efcb?q=80&w=800', desc: 'Sức mạnh phi thường, bất khả xâm phạm.' },
+            { name: 'Thần Thấu Thị', price: 30000, img: 'https://images.unsplash.com/photo-1516339901600-2e1a62986307?q=80&w=800', desc: 'Nhìn thấu giá trị thực mọi dự án.' },
+            { name: 'Khí chất Bá Đạo', price: 10000, img: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800', desc: 'Hào quang khiến vạn người nể phục.' },
+            { name: 'Phi cơ Tàng Hình AI', price: 800000, img: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?q=80&w=800', desc: 'Bay khắp thế giới không cần xin phép.' },
+            { name: 'Siêu du thuyền 6 sao', price: 1500000, img: 'https://images.unsplash.com/photo-1567899378494-47b22a2bb9ba?q=80&w=800', desc: 'Sân trực thăng, lọc nước biển vĩnh cửu.' },
+            { name: 'Robot Quản Gia', price: 25000, img: 'https://images.unsplash.com/photo-1589254065878-42c9da997008?q=80&w=800', desc: 'Quản lý tài chính và bảo vệ Ký chủ.' },
+            { name: 'Thẻ Sự Thật', price: 5000, img: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=800', desc: 'Khiến đối thủ buộc phải nói ra âm mưu.' },
+            { name: 'Thẻ Đóng Băng Tài Sản', price: 8000, img: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=800', desc: 'Khóa tài khoản đối thủ trong 24 giờ.' }
+        ];
+
+        function formatMoney(amount) {
+            return amount.toLocaleString('vi-VN') + ' đ';
+        }
+
+        function showNotification(text) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notif-text').innerText = text;
+            notif.style.display = 'block';
+            setTimeout(() => { notif.style.display = 'none'; }, 4000);
+        }
+
+        function updateBalance(amount) {
+            state.balance += amount;
+            document.getElementById('balance').innerText = formatMoney(state.balance);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-yellow-500');
+                btn.classList.add('text-slate-500');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('active', 'text-yellow-500');
+            activeBtn.classList.remove('text-slate-500');
+
+            if (tabId === 'store') renderStore();
+            if (tabId === 'inventory') renderInventory();
+            if (tabId === 'profile') renderProfileStats();
+            window.scrollTo(0, 0);
+        }
+
+        function renderStore() {
+            const list = document.getElementById('store-list');
+            list.innerHTML = storeItems.map(item => `
+                <div class="card-glass rounded-2xl p-4 flex gap-4 border-r-4 border-yellow-500/30 animate-fadeIn">
+                    <div class="w-24 h-24 bg-slate-800 rounded-xl overflow-hidden shrink-0">
+                        <img src="${item.img}" class="item-img" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=200'">
+                    </div>
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-sm italic text-white">${item.name}</h4>
+                            <p class="text-[9px] text-slate-400 mt-1">${item.desc}</p>
+                        </div>
+                        <div class="flex justify-between items-end mt-2">
+                            <p class="text-yellow-500 font-bold text-sm">${formatMoney(item.price)}</p>
+                            <button onclick="buyItem('${item.name}', ${item.price}, '${item.img}')" class="bg-yellow-500/10 text-yellow-500 text-[10px] px-3 py-1.5 rounded-lg font-bold border border-yellow-500/20">MUA</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function buyItem(name, price, img) {
+            if (state.balance < price) {
+                showNotification("Tài khoản không đủ! Hãy hoàn thành nhiệm vụ để nhận tiền.");
+                return;
+            }
+            state.balance -= price;
+            state.totalSpent += price;
+            state.inventory.push({ name, img });
+            document.getElementById('balance').innerText = formatMoney(state.balance);
+            showNotification(`Mua thành công ${name}!`);
+            if (state.cashbackRate > 1) {
+                setTimeout(() => {
+                    const cashback = price * state.cashbackRate;
+                    updateBalance(cashback);
+                    showNotification(`HOÀN TIỀN X1000: +${formatMoney(cashback)}!`);
+                }, 800);
+            }
+        }
+
+        function renderInventory() {
+            const list = document.getElementById('inventory-list');
+            if (state.inventory.length === 0) {
+                list.innerHTML = `<div class="col-span-2 text-center py-10 opacity-50"><i class="fas fa-box-open text-4xl mb-2"></i><p class="text-xs italic">TRỐNG</p></div>`;
+                return;
+            }
+            list.innerHTML = state.inventory.map(item => `
+                <div class="card-glass p-3 rounded-2xl border-b-2 border-yellow-500">
+                    <img src="${item.img}" class="inventory-card-img" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=200'">
+                    <p class="text-[9px] font-bold text-slate-200 uppercase truncate">${item.name}</p>
+                    <p class="text-[7px] text-green-400 font-bold uppercase mt-1">ĐÃ SỞ HỮU</p>
+                </div>
+            `).join('');
+        }
+
+        function renderProfileStats() {
+            document.getElementById('stat-items').innerText = state.inventory.length;
+            document.getElementById('stat-total-spent').innerText = formatMoney(state.totalSpent);
+        }
+
+        function startMission(id, durationSeconds, rewardMoney, isSpecial) {
+            if (state.activeMissions[id]) return;
+            state.activeMissions[id] = { running: true };
+            
+            const actionContainer = document.getElementById(`mission-action-${id}`);
+            const progressBar = document.getElementById(`progress-bar-${id}`);
+            
+            // Start progress bar animation
+            progressBar.style.transitionDuration = `${durationSeconds}s`;
+            setTimeout(() => progressBar.style.width = '100%', 10);
+
+            let timeLeft = durationSeconds;
+            const timer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft > 0) {
+                    actionContainer.innerHTML = `<span class="text-yellow-500 font-bold text-[10px] animate-pulse">${timeLeft}s</span>`;
+                } else {
+                    clearInterval(timer);
+                    actionContainer.innerHTML = `<button onclick="claimReward(${id}, ${rewardMoney}, ${isSpecial})" class="gold-gradient text-slate-900 text-[10px] font-bold px-3 py-1.5 rounded-lg uppercase shadow-lg pulse-gold">Nhận thưởng</button>`;
+                }
+            }, 1000);
+        }
+
+        function claimReward(id, amount, isSpecial) {
+            if (isSpecial) state.cashbackRate = 1000;
+            updateBalance(amount);
+            
+            let message = `Nhận thưởng: +${formatMoney(amount)}`;
+            if (isSpecial) message += " & Kích hoạt Hoàn Tiền x1000!";
+            
+            showNotification(message);
+            
+            document.getElementById(`mission-action-${id}`).innerHTML = `<span class="text-green-500 font-bold text-[10px]"><i class="fas fa-check-circle"></i> XONG</span>`;
+            document.getElementById(`progress-bar-${id}`).style.backgroundColor = "#10b981";
+        }
+
+        window.onload = () => {
+            showNotification("Hệ thống đã sẵn sàng. Chào mừng Ký chủ Lâm Phàm!");
+        };
+    </script>
+</body>
+</html>
